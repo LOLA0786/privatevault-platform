@@ -7,6 +7,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+
+	"github.com/LOLA0786/privatevault-platform/store"
 )
 
 type SignRequest struct {
@@ -49,11 +51,7 @@ func (s *Server) handleSign(w http.ResponseWriter, r *http.Request) {
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
 
-	cmd := exec.Command(
-		binPath,
-		"run",
-		"demo",
-	)
+	cmd := exec.Command(binPath, "run", "demo")
 
 	cmd.Env = os.Environ()
 	cmd.Stdout = &stdout
@@ -64,14 +62,28 @@ func (s *Server) handleSign(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	data, err := os.ReadFile("receipt.json")
+	raw, err := os.ReadFile("receipt.json")
 	if err != nil {
 		http.Error(w, "receipt not found", 500)
 		return
 	}
 
+	var receipt map[string]any
+
+	if err := json.Unmarshal(raw, &receipt); err != nil {
+		http.Error(w, "invalid receipt", 500)
+		return
+	}
+
+	id, _ := receipt["receipt_id"].(string)
+
+	if err := store.StoreReceipt(orgID, id, receipt); err != nil {
+		http.Error(w, "vault write failed", 500)
+		return
+	}
+
 	resp := SignResponse{
-		Receipt: json.RawMessage(data),
+		Receipt: json.RawMessage(raw),
 		Status:  "signed",
 		User:    userID,
 		Org:     orgID,

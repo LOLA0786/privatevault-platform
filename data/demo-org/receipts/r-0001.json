@@ -1,0 +1,10 @@
+{
+  "inputs_hash": "inputs-demo-hash",
+  "outputs_hash": "outputs-demo-hash",
+  "policy_hash": "policy-demo-hash",
+  "receipt_id": "r-0001",
+  "signature": "OxHWLtPk6MZnQP6DPvpTo1oKe7eQ6W7FUgs0RuZdULBmymr/X4eHJoON8LFnxRxhPaLYGVWAhyfnk9G0DWxKDQ==",
+  "signing_key_id": "root-2026",
+  "timestamp": "2026-01-28T09:54:04Z",
+  "version": "proof-contract-v1"
+}
