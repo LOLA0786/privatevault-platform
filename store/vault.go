@@ -28,14 +28,19 @@ func StoreReceipt(orgID, receiptID string, receipt any) error {
 		return err
 	}
 
-	file := filepath.Join(dir, fmt.Sprintf("%s.json", receiptID))
+	file := filepath.Join(dir, fmt.Sprintf("%s.enc", receiptID))
 
-	data, err := json.MarshalIndent(receipt, "", "  ")
+	raw, err := json.Marshal(receipt)
 	if err != nil {
 		return err
 	}
 
-	return os.WriteFile(file, data, 0600)
+	encrypted, err := Encrypt(raw)
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(file, encrypted, 0600)
 }
 
 func LoadReceipt(orgID, receiptID string) ([]byte, error) {
@@ -44,8 +49,13 @@ func LoadReceipt(orgID, receiptID string) ([]byte, error) {
 		baseDir,
 		orgID,
 		"receipts",
-		fmt.Sprintf("%s.json", receiptID),
+		fmt.Sprintf("%s.enc", receiptID),
 	)
 
-	return os.ReadFile(file)
+	encrypted, err := os.ReadFile(file)
+	if err != nil {
+		return nil, err
+	}
+
+	return Decrypt(encrypted)
 }
