@@ -19,11 +19,15 @@ func NewServer() *Server {
 }
 
 func (s *Server) routes() {
-	s.mux.HandleFunc("/health", s.handleHealth)
-	s.mux.HandleFunc("/sign", s.handleSign)
-	s.mux.HandleFunc("/verify", s.handleVerify)
-}
 
+	// Public
+	s.mux.HandleFunc("/health", s.handleHealth)
+	s.mux.HandleFunc("/auth/login", s.handleLogin)
+
+	// Protected
+	s.mux.HandleFunc("/sign", s.authMiddleware(s.handleSign))
+	s.mux.HandleFunc("/verify", s.authMiddleware(s.handleVerify))
+}
 
 func (s *Server) Start(addr string) error {
 	log.Println("Listening on", addr)

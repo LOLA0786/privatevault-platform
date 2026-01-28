@@ -18,10 +18,16 @@ type SignRequest struct {
 type SignResponse struct {
 	Receipt json.RawMessage `json:"receipt"`
 	Status  string          `json:"status"`
+	User    string          `json:"user"`
+	Org     string          `json:"org"`
 	Output  string          `json:"output"`
 }
 
 func (s *Server) handleSign(w http.ResponseWriter, r *http.Request) {
+
+	userID, _ := r.Context().Value(userKey).(string)
+	orgID, _ := r.Context().Value(orgKey).(string)
+
 	if r.Method != http.MethodPost {
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
@@ -67,6 +73,8 @@ func (s *Server) handleSign(w http.ResponseWriter, r *http.Request) {
 	resp := SignResponse{
 		Receipt: json.RawMessage(data),
 		Status:  "signed",
+		User:    userID,
+		Org:     orgID,
 		Output:  stdout.String(),
 	}
 
